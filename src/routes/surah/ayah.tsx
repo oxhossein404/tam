@@ -1,4 +1,5 @@
 import type { Ayah } from "@ntq/sdk";
+import { Span } from "@yakad/ui";
 
 type AyahBoxProps = {
     data: Ayah;
@@ -6,18 +7,14 @@ type AyahBoxProps = {
 
 export default function AyahBox({ data }: AyahBoxProps) {
     return (
-        <article className="ayah-box">
-            <div className="ayah-box__number">
-                {data.number}
-            </div>
-
-            <p className="ayah-box__text">
+        <div dir="rtl" style={{ color: "#F4EFE4" }}>
+            <bdi dir="rtl" style={{ fontSize: "35px", fontFamily: "Hafs, serif", lineHeight: 2.5, }} >
                 {data.text}
-            </p>
+            </bdi>
 
-                <span className="ayah-box__sajdah">
-                    {data.sajdah}
-                </span>
-        </article>
+            <Span variant="body5" style={{ color: "#D6B875", fontFamily: "Amiri, serif" }}>
+                ﴿{data.number.toLocaleString("fa")}﴾
+            </Span>
+        </div>
     );
 }
