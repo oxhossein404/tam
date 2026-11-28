@@ -31,10 +31,8 @@ function OptionsSetting() {
     const accordionContentStyle = { padding: "0 16px 16px", };
 
     function handleThemeChange(themeMode: "light" | "dark" | "system") {
-        // تغییر فوری تم
         setTheme(themeMode);
 
-        // ذخیره تم در Local Storage از طریق Options Context
         setOptions({
             ...options,
             themeMode,
@@ -65,8 +63,69 @@ function OptionsSetting() {
                         </Button>
                     </div>
 
-                    <div style={{ ...sectionStyle, marginTop: "22px" }}>
-                        <button type="button" onClick={() => setOpenAppearance(!openAppearance)} style={accordionHeaderStyle} >
+                    <div style={{ ...sectionStyle, marginTop: "16px" }}>
+                        <Button
+                            type="button"
+                            onClick={() => setOpenTranslation(!openTranslation)}
+                            style={accordionHeaderStyle}
+                        >
+                            <div>
+                                <div style={{ display: "flex", alignItems: "center", gap: "10px", }} >
+                                    <Material icon="menu_book" />
+
+                                    <p style={sectionTitleStyle}>
+                                        Translation
+                                    </p>
+                                </div>
+
+                                <span style={{ display: "block", marginTop: "5px", marginLeft: "29px", fontSize: "11px", color: colors.muted, }} >
+                                    Manage Quran translations
+                                </span>
+                            </div>
+
+                            <span style={{ color: colors.gold, fontSize: "18px", transform: openTranslation ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", }} >
+                                ⌄
+                            </span>
+                        </Button>
+
+                        <div
+                            style={{
+                                ...accordionContentStyle,
+                                display: openTranslation ? "block" : "none",
+                            }}
+                        >
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", padding: "12px", marginBottom: "16px", borderRadius: "9px", background: colors.section, border: `1px solid ${colors.border}`, }} >
+                                <div>
+                                    <p style={{ margin: 0, color: colors.text, fontSize: "13px", fontWeight: 600, }} >
+                                        Show Translation
+                                    </p>
+
+                                    <span style={{ display: "block", marginTop: "4px", color: colors.muted, fontSize: "10px", }} >
+                                        Display translated verses
+                                    </span>
+                                </div>
+
+                                <Input
+                                    type="checkbox"
+                                    checked={options.showTranslation !== false}
+                                    onChange={(event) =>
+                                        setOptions({
+                                            ...options,
+                                            showTranslation: event.target.checked,
+                                        })
+                                    }
+                                    style={{ width: "17px", height: "17px", cursor: "pointer", accentColor: colors.gold, }}
+                                />
+                            </div>
+
+                            <div>
+                                <TranslationsSelected />
+                            </div>
+                        </div>
+                    </div>
+                    
+                     <div style={{ ...sectionStyle, marginTop: "22px" }}>
+                        <Button type="button" onClick={() => setOpenAppearance(!openAppearance)} style={accordionHeaderStyle} >
                             <div>
                                 <div style={{ display: "flex", alignItems: "center", gap: "10px", }} >
                                     <Material icon="brightness_6" />
@@ -84,7 +143,7 @@ function OptionsSetting() {
                             <span style={{ color: colors.gold, fontSize: "18px", transform: openAppearance ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", }} >
                                 ⌄
                             </span>
-                        </button>
+                        </Button>
 
                         {openAppearance && (
                             <div style={accordionContentStyle}>
@@ -110,81 +169,6 @@ function OptionsSetting() {
                                 </select>
                             </div>
                         )}
-                    </div>
-
-                    <div style={{ ...sectionStyle, marginTop: "16px" }}>
-                        <button
-                            type="button"
-                            onClick={() => setOpenTranslation(!openTranslation)}
-                            style={accordionHeaderStyle}
-                        >
-                            <div>
-                                <div style={{ display: "flex", alignItems: "center", gap: "10px", }} >
-                                    <Material icon="menu_book" />
-
-                                    <p style={sectionTitleStyle}>
-                                        Translation
-                                    </p>
-                                </div>
-
-                                <span style={{ display: "block", marginTop: "5px", marginLeft: "29px", fontSize: "11px", color: colors.muted, }} >
-                                    Manage Quran translations
-                                </span>
-                            </div>
-
-                            <span style={{ color: colors.gold, fontSize: "18px", transform: openTranslation ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s ease", }} >
-                                ⌄
-                            </span>
-                        </button>
-
-                        <div
-                            style={{
-                                ...accordionContentStyle,
-                                display: openTranslation ? "block" : "none",
-                            }}
-                        >
-                            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px", padding: "12px", marginBottom: "16px", borderRadius: "9px", background: colors.section, border: `1px solid ${colors.border}`, }} >
-                                <div>
-                                    <p
-                                        style={{
-                                            margin: 0,
-                                            color: colors.text,
-                                            fontSize: "13px",
-                                            fontWeight: 600,
-                                        }}
-                                    >
-                                        Show Translation
-                                    </p>
-
-                                    <span
-                                        style={{
-                                            display: "block",
-                                            marginTop: "4px",
-                                            color: colors.muted,
-                                            fontSize: "10px",
-                                        }}
-                                    >
-                                        Display translated verses
-                                    </span>
-                                </div>
-
-                                <Input
-                                    type="checkbox"
-                                    checked={options.showTranslation !== false}
-                                    onChange={(event) =>
-                                        setOptions({
-                                            ...options,
-                                            showTranslation: event.target.checked,
-                                        })
-                                    }
-                                    style={{ width: "17px", height: "17px", cursor: "pointer", accentColor: colors.gold, }}
-                                />
-                            </div>
-
-                            <div>
-                                <TranslationsSelected />
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
