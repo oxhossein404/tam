@@ -1,44 +1,78 @@
 import { useState, useEffect, useCallback } from "react";
 import { client, surahsList, type Surah } from "@ntq/sdk";
 import { Link } from "react-router-dom";
-import {
-    Card,
-    P,
-    Container,
-    Span,
-    Hr,
-    Footer,
-    AppBar,
-    Button,
-    useTheme,
-} from "@yakad/ui";
+import { Card, P, Container, Span, Hr, Footer, AppBar, Button, useTheme } from "@yakad/ui";
+import { Material } from "@yakad/symbols";
 
 import SearchBar from "@/components/features/Search bar/Searchـbar";
+import Loading from "@/components/features/Loading/Loading";
 import logo from "@/assets/icons/logoicon.svg";
 
 client.setConfig({
     baseURL: import.meta.env.VITE_API_BASE_URL,
 });
 
+const LAST_READ_KEY = "natiq-last-read";
+
+type LastRead = {
+    surahId: string;
+    ayahNumber: number;
+};
+
+function getLastRead(): LastRead | null {
+    try {
+        const saved = localStorage.getItem(LAST_READ_KEY);
+        if (!saved) return null;
+
+        const parsed: unknown = JSON.parse(saved);
+        if (typeof parsed !== "object" || parsed === null) return null;
+
+        const value = parsed as Record<string, unknown>;
+
+        if (
+            (typeof value.surahId !== "string" && typeof value.surahId !== "number") ||
+            typeof value.ayahNumber !== "number" ||
+            !Number.isInteger(value.ayahNumber) ||
+            value.ayahNumber < 1
+        ) {
+            return null;
+        }
+
+        return { surahId: String(value.surahId), ayahNumber: value.ayahNumber };
+    } catch {
+        return null;
+    }
+}
+
 function Search() {
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
-    const colors = { background: isDark ? "#101010" : "#F7F5F0", surface: isDark ? "#181818" : "#FFFFFF", border: isDark ? "#332D22" : "#E3D9C5", gold: isDark ? "#C5A66B" : "#8B6B35", goldLight: isDark ? "#E2CC9B" : "#80602D", text: isDark ? "#F4EFE4" : "#29251E", muted: isDark ? "#D0C7B8" : "#625B50", mutedDark: isDark ? "#B8B0A0" : "#70685D", danger: isDark ? "#E69A91" : "#B42318", };
+    const colors = {
+        surface: isDark ? "#181818" : "#FFFFFF",
+        border: isDark ? "#332D22" : "#E3D9C5",
+        gold: isDark ? "#C5A66B" : "#8B6B35",
+        goldLight: isDark ? "#E2CC9B" : "#80602D",
+        text: isDark ? "#F4EFE4" : "#29251E",
+        muted: isDark ? "#D0C7B8" : "#625B50",
+        mutedDark: isDark ? "#B8B0A0" : "#70685D",
+    };
 
     const pageBackground = {
         width: "100%",
         minHeight: "100vh",
         background: isDark
-            ? `radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.13), transparent 60%), linear-gradient(180deg, #101010 0%, #12110F 100%)`
-            : `radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.10), transparent 60%), linear-gradient(180deg, #F7F5F0 0%, #F0ECE3 100%)`,
+            ? "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.13), transparent 60%), linear-gradient(180deg, #101010 0%, #12110F 100%)"
+            : "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.10), transparent 60%), linear-gradient(180deg, #F7F5F0 0%, #F0ECE3 100%)",
         backgroundAttachment: "fixed" as const,
     };
 
     const [surahs, setSurahs] = useState<Surah[]>([]);
     const [filteredSurahs, setFilteredSurahs] = useState<Surah[]>([]);
-    const [loadingSurahs, setLoadingSurahs] = useState<boolean>(false);
-    const [errorSurahs, setErrorSurahs] = useState<string>("");
+    const [loadingSurahs, setLoadingSurahs] = useState(false);
+    const [errorSurahs, setErrorSurahs] = useState("");
+
+    const [lastRead] = useState<LastRead | null>(getLastRead);
 
     const getSurahs = useCallback(async () => {
         try {
@@ -47,26 +81,19 @@ function Search() {
             setErrorSurahs("");
             setLoadingSurahs(true);
 
-            const apiSurahs = await surahsList({
+            const response = await surahsList({
                 query: {
                     rasm_ol_mushaf: "hafs",
                 },
             });
 
-            if (apiSurahs.error) {
-                throw new Error("Failed to fetch surahs.");
-            }
+            if (response.error) throw new Error("Failed to fetch surahs.");
 
-            const data = apiSurahs.data ?? [];
-
+            const data = response.data ?? [];
             setSurahs(data);
             setFilteredSurahs(data);
         } catch (error: unknown) {
-            setErrorSurahs(
-                error instanceof Error
-                    ? error.message
-                    : "An unknown error occurred while fetching surahs."
-            );
+            setErrorSurahs(error instanceof Error ? error.message : "An unknown error occurred while fetching surahs.");
         } finally {
             setLoadingSurahs(false);
         }
@@ -80,58 +107,14 @@ function Search() {
         setFilteredSurahs(result);
     };
 
+    const lastReadSurah = lastRead
+        ? surahs.find((item) => String(item.id) === lastRead.surahId)
+        : undefined;
+
     if (loadingSurahs) {
         return (
             <div style={{ ...pageBackground, color: colors.text }}>
-                <Container maxWidth="900px" style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "22px", background: "transparent" }}>
-                    <div className="natiq-loading">
-                        <div className="natiq-loading-ring" />
-                        <div className="natiq-loading-inner">✦</div>
-                    </div>
-
-                    <P style={{ color: colors.goldLight, fontSize: "14px", fontWeight: 600 }}>
-                        Loading Surahs...
-                    </P>
-                </Container>
-
-                <style>{`
-                    .natiq-loading {
-                        position: relative;
-                        width: 76px;
-                        height: 76px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                    }
-
-                    .natiq-loading-ring {
-                        position: absolute;
-                        inset: 0;
-                        border: 3px solid ${colors.border};
-                        border-top-color: ${colors.gold};
-                        border-right-color: ${colors.gold};
-                        border-radius: 50%;
-                        animation: natiq-spin 1s linear infinite;
-                    }
-
-                    .natiq-loading-inner {
-                        width: 48px;
-                        height: 48px;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        border-radius: 50%;
-                        background: ${isDark ? "rgba(197,166,107,0.16)" : "rgba(197,166,107,0.12)"};
-                        color: ${colors.gold};
-                        font-size: 25px;
-                    }
-
-                    @keyframes natiq-spin {
-                        to {
-                            transform: rotate(360deg);
-                        }
-                    }
-                `}</style>
+                <Loading text="Loading Surahs..." />
             </div>
         );
     }
@@ -141,7 +124,7 @@ function Search() {
             <div style={{ ...pageBackground, color: colors.text }}>
                 <Container maxWidth="900px" style={{ minHeight: "100vh", padding: "20px", background: "transparent" }}>
                     <Card style={{ padding: "24px", border: `1px solid ${colors.border}`, borderRadius: "14px", background: colors.surface }}>
-                        <P style={{ marginBottom: "16px", color: colors.danger }}>
+                        <P style={{ marginBottom: "16px", color: isDark ? "#E69A91" : "#B42318" }}>
                             {errorSurahs}
                         </P>
 
@@ -209,7 +192,6 @@ function Search() {
                     <AppBar>
                         <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", width: "max-content" }}>
                             <img src={logo} alt="Natiq Logo" width={52} height={52} className="natiq-logo" />
-
                             <Span style={{ fontSize: "23px", fontWeight: 700, letterSpacing: "0.5px", color: colors.goldLight }}>
                                 Natiq
                             </Span>
@@ -220,6 +202,30 @@ function Search() {
                 <Card style={{ width: "100%", maxWidth: "600px", margin: "0 auto 38px", padding: "9px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "14px", background: colors.surface, boxShadow: "0 8px 30px rgba(0, 0, 0, 0.12)" }}>
                     <SearchBar surahs={surahs} onSearch={handleSearchResult} />
                 </Card>
+
+                {lastRead && lastReadSurah && (
+                    <Card style={{ width: "100%", marginBottom: "30px", padding: "17px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "13px", background: isDark ? "#1C1A16" : "#F1EBDD" }}>
+                        <Link to={`/surah/${lastRead.surahId}#ayah-${lastRead.ayahNumber}`} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", textDecoration: "none" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                <Span style={{ color: colors.goldLight, fontSize: "11px", fontWeight: 700, letterSpacing: "1.2px" }}>
+                                    CONTINUE READING
+                                </Span>
+
+                                <P style={{ margin: 0, color: colors.text, fontSize: "16px", fontWeight: 600 }}>
+                                    {lastReadSurah.names?.[0]?.transliteration || "Surah"}
+                                </P>
+
+                                <Span style={{ color: colors.mutedDark, fontSize: "12px" }}>
+                                    Ayah {lastRead.ayahNumber}
+                                </Span>
+                            </div>
+
+                            <div style={{ width: "38px", height: "38px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", border: `1px solid ${colors.border}`, borderRadius: "50%", color: colors.gold, fontSize: "19px" }}>
+                                <Material icon="arrow_circle_right" />
+                            </div>
+                        </Link>
+                    </Card>
+                )}
 
                 <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
                     <div style={{ width: "3px", height: "20px", borderRadius: "4px", background: colors.gold }} />
@@ -275,7 +281,7 @@ function Search() {
                         })}
                     </div>
                 ) : (
-                    <P style={{ padding: "40px 12px", textAlign: "center", color: colors.muted, fontSize: "14px" }}>
+                    <P variant="body4" style={{ padding: "40px 12px", textAlign: "center", color: colors.muted }}>
                         No surahs found.
                     </P>
                 )}
@@ -294,7 +300,7 @@ function Search() {
                             Sponsor
                         </a>
 
-                        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="footer-link" style={{ fontSize: "13px" }}>
+                        <a href="https://github.com/natiq-foundation" target="_blank" rel="noopener noreferrer" className="footer-link" style={{ fontSize: "13px" }}>
                             GitHub
                         </a>
                     </div>

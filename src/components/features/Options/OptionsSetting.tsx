@@ -182,10 +182,6 @@ function OptionsSetting() {
                             </div>
 
                             <div>
-                                <Label style={{ display: "block", marginBottom: "10px", color: colors.muted, }} >
-                                    Select Translator
-                                </Label>
-
                                 <TranslationsSelected />
                             </div>
                         </div>
