@@ -179,7 +179,7 @@ function TranslationsSelected() {
 
     if (loading) {
         return (
-            <P style={{ fontSize: "14px", color: colors.muted }}>
+            <P variant="body5" style={{color: colors.muted }}>
                 Loading translations...
             </P>
         );
@@ -187,7 +187,7 @@ function TranslationsSelected() {
 
     if (error) {
         return (
-            <P style={{ fontSize: "14px", color: colors.error }}>
+            <P variant="body5" style={{color: colors.error }}>
                 {error}
             </P>
         );
@@ -195,7 +195,7 @@ function TranslationsSelected() {
 
     if (translations.length === 0) {
         return (
-            <P style={{ fontSize: "14px", color: colors.muted }}>
+            <P variant="body5" style={{color: colors.muted }}>
                 No translations found.
             </P>
         );
