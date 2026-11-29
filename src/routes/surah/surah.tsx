@@ -138,6 +138,7 @@ function SurahPage() {
                 const response = await ayahsList({
                     query: {
                         surah_id: id,
+                        limit: 400,
                     },
                 });
 
@@ -249,50 +250,54 @@ function SurahPage() {
 
                 {!loadingAyah && !errorAyah && surah && (
                     <>
-                        <section style={{ position: "relative", overflow: "hidden", padding: "30px 24px 26px", border: `1px solid ${colors.border}`, borderRadius: "18px", background: isDark ? "linear-gradient(145deg, #181818, #101010 75%)" : "linear-gradient(145deg, #FFFFFF, #F0ECE3 75%)" }}>
-                            <div style={{ position: "absolute", top: "-65px", right: "-65px", width: "170px", height: "170px", border: "1px solid rgba(197,166,107,0.10)", borderRadius: "50%", pointerEvents: "none" }} />
-                            <div style={{ position: "absolute", top: "-42px", right: "-42px", width: "125px", height: "125px", border: "1px solid rgba(197,166,107,0.08)", borderRadius: "50%", pointerEvents: "none" }} />
+                        <div style={{ cursor: "pointer" }} onClick={() => setShowSurahInfo(!showSurahInfo)} aria-label="Show surah information" aria-expanded={showSurahInfo}>
 
-                            <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
-                                <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
-                                    <Span variant="caption" style={{ color: colors.mutedDark }}>Surah</Span>
-                                    <strong style={{ color: colors.gold, fontSize: "24px", fontWeight: 500 }}>
-                                        {String(surah.number).padStart(2, "0")}
-                                    </strong>
-                                </div>
+                            <section style={{ position: "relative", overflow: "hidden", padding: "30px 24px 26px", border: `1px solid ${colors.border}`, borderRadius: "18px", background: isDark ? "linear-gradient(145deg, #181818, #101010 75%)" : "linear-gradient(145deg, #FFFFFF, #F0ECE3 75%)" }}>
+                                <div style={{ position: "absolute", top: "-65px", right: "-65px", width: "170px", height: "170px", border: "1px solid rgba(197,166,107,0.10)", borderRadius: "50%", pointerEvents: "none" }} />
+                                <div style={{ position: "absolute", top: "-42px", right: "-42px", width: "125px", height: "125px", border: "1px solid rgba(197,166,107,0.08)", borderRadius: "50%", pointerEvents: "none" }} />
 
-                                <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
-                                    <H2 variant="body1" style={{ fontFamily: "Hafs, serif", color: colors.text }}>
-                                        {surahName}
-                                    </H2>
-
-                                    <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "9px" }}>
-                                        <Span style={{ color: colors.gold }}>{surahPronunciation}</Span>
-                                        <Span style={{ color: colors.muted }}>{surahEnglishName}</Span>
+                                <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px" }}>
+                                    <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                                        <Span variant="caption" style={{ color: colors.mutedDark }}>Surah</Span>
+                                        <strong style={{ color: colors.gold, fontSize: "24px", fontWeight: 500 }}>
+                                            {String(surah.number).padStart(2, "0")}
+                                        </strong>
                                     </div>
 
-                                    <div style={{ width: "42px", height: "2px", backgroundColor: colors.gold, borderRadius: "10px", margin: "10px auto 0" }} />
-                                </div>
+                                    <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
+                                        <H2 variant="body1" style={{ fontFamily: "Hafs, serif", color: colors.text }}>
+                                            {surahName}
+                                        </H2>
 
-                                <Button type="button" onClick={() => setShowSurahInfo(!showSurahInfo)} aria-label="Show surah information" aria-expanded={showSurahInfo} style={{ border: `1px solid ${colors.border}`, borderRadius: "50%", backgroundColor: "transparent", color: colors.gold, transform: showSurahInfo ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.25s" }}>
-                                    <Material icon="arrow_drop_down" />
-                                </Button>
-                            </div>
+                                        <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "9px" }}>
+                                            <Span style={{ color: colors.gold }}>{surahPronunciation}</Span>
+                                            <Span style={{ color: colors.muted }}>{surahEnglishName}</Span>
+                                        </div>
 
-                            {showSurahInfo && (
-                                <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px", marginTop: "24px", paddingTop: "20px", borderTop: `1px solid ${colors.border}` }}>
-                                    <div style={{ padding: "14px 10px", borderRadius: "12px", backgroundColor: colors.surfaceLight, textAlign: "center" }}>
-                                        <P variant="span" style={{ color: colors.mutedDark }}>REVELATION</P>
-                                        <P variant="caption" style={{ color: colors.goldLight }}>{surah.period}</P>
+                                        <div style={{ width: "42px", height: "2px", backgroundColor: colors.gold, borderRadius: "10px", margin: "10px auto 0" }} />
                                     </div>
 
-                                    <div style={{ padding: "14px 10px", borderRadius: "12px", backgroundColor: colors.surfaceLight, textAlign: "center" }}>
-                                        <P variant="span" style={{ color: colors.mutedDark }}>TOTAL AYAHS</P>
-                                        <P variant="caption" style={{ color: colors.goldLight }}>{surah.number_of_ayahs}</P>
-                                    </div>
+                                    <Button type="button" onClick={() => setShowSurahInfo(!showSurahInfo)} aria-label="Show surah information" aria-expanded={showSurahInfo} style={{ border: `1px solid ${colors.border}`, borderRadius: "50%", backgroundColor: "transparent", color: colors.gold, transform: showSurahInfo ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.25s" }}>
+                                        <Material icon="arrow_drop_down" />
+                                    </Button>
                                 </div>
-                            )}
-                        </section>
+
+                                {showSurahInfo && (
+                                    <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px", marginTop: "24px", paddingTop: "20px", borderTop: `1px solid ${colors.border}` }}>
+                                        <div style={{ padding: "14px 10px", borderRadius: "12px", backgroundColor: colors.surfaceLight, textAlign: "center" }}>
+                                            <P variant="span" style={{ color: colors.mutedDark }}>REVELATION</P>
+                                            <P variant="caption" style={{ color: colors.goldLight }}>{surah.period}</P>
+                                        </div>
+
+                                        <div style={{ padding: "14px 10px", borderRadius: "12px", backgroundColor: colors.surfaceLight, textAlign: "center" }}>
+                                            <P variant="span" style={{ color: colors.mutedDark }}>TOTAL AYAHS</P>
+                                            <P variant="caption" style={{ color: colors.goldLight }}>{surah.number_of_ayahs}</P>
+                                        </div>
+                                    </div>
+                                )}
+                            </section>
+                        </div>
+
 
                         {showTranslation && loadingTranslation && (
                             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", padding: "20px", border: `1px solid ${colors.border}`, borderRadius: "12px", background: colors.surface }}>
