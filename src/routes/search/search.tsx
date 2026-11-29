@@ -50,7 +50,8 @@ function Search() {
 
     const colors = {surface: isDark ? "#181818" : "#FFFFFF",border: isDark ? "#332D22" : "#E3D9C5",gold: isDark ? "#C5A66B" : "#8B6B35",goldLight: isDark ? "#E2CC9B" : "#80602D",text: isDark ? "#F4EFE4" : "#29251E",muted: isDark ? "#D0C7B8" : "#625B50",mutedDark: isDark ? "#B8B0A0" : "#70685D",};
 
-    const pageBackground = {width: "100%",minHeight: "100vh",background: isDark? "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.13), transparent 60%), linear-gradient(180deg, #101010 0%, #12110F 100%)": "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.10), transparent 60%), linear-gradient(180deg, #F7F5F0 0%, #F0ECE3 100%)",backgroundAttachment: "fixed" as const,};
+
+    const pageBackground = {width: "100%",minHeight: "100vh",backgroundImage: isDark? "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.13), transparent 60%), linear-gradient(180deg, #101010 0%, #12110F 100%)": "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.10), transparent 60%), linear-gradient(180deg, #F7F5F0 0%, #F0ECE3 100%)",backgroundAttachment: "fixed" as const,};
 
     const [surahs, setSurahs] = useState<Surah[]>([]);
     const [filteredSurahs, setFilteredSurahs] = useState<Surah[]>([]);
@@ -68,7 +69,8 @@ function Search() {
 
             const response = await surahsList({
                 query: {
-                    rasm_ol_mushaf: "hafs",
+                    rasm_ol_mushaf: "u",
+                    limit: 114,
                 },
             });
 
