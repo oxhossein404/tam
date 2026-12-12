@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
@@ -11,17 +12,21 @@
 
     <meta
       name="description"
-      content="Read the Holy Quran online with Arabic text and translations. Explore all 114 Surahs and verses with a simple and beautiful reading experience."
+      content="Read the Holy Quran online with Arabic text and translations. Explore all 114 Surahs and Ayahs with a simple and beautiful reading experience."
     />
 
     <meta name="author" content="Natiq" />
 
     <link rel="canonical" href="https://quran.natiq.net/" />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/webp" href="/favicon.webp" />
+    <!-- Original Google Favicon - Keep Existing Logo -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/src/assets/icons/logoicon.svg"
+    />
 
-    <!-- Open Graph -->
+    <!-- Open Graph: Telegram, WhatsApp, Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Natiq Quran" />
@@ -33,19 +38,26 @@
 
     <meta
       property="og:description"
-      content="Read the Holy Quran online with Arabic text and translations. Explore all 114 Surahs with a beautiful reading experience."
+      content="Read the Holy Quran online with Arabic text and translations. Explore all 114 Surahs and Ayahs with a simple and beautiful reading experience."
     />
 
     <meta property="og:url" content="https://quran.natiq.net/" />
 
-    <!-- Social Media Image -->
+    <!-- Social Media Preview Image -->
     <meta
       property="og:image"
       content="https://quran.natiq.net/favicon.webp"
     />
 
+    <meta
+      property="og:image:secure_url"
+      content="https://quran.natiq.net/favicon.webp"
+    />
+
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="Natiq Quran Logo" />
+    <meta property="og:image:width" content="1400" />
+    <meta property="og:image:height" content="735" />
+    <meta property="og:image:alt" content="Natiq Quran" />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -64,12 +76,10 @@
       name="twitter:image"
       content="https://quran.natiq.net/favicon.webp"
     />
-
   </head>
 
   <body>
     <div id="root"></div>
-
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
