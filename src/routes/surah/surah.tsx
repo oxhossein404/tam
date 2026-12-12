@@ -1,4 +1,3 @@
-
 import { useEffect, useState, useRef } from "react";
 import {
     client,
@@ -179,38 +178,23 @@ function SurahPage() {
     const showBismillah = surah?.number !== 9 && bismillah?.is_ayah === false && Boolean(bismillah?.text);
     const showTranslation = Boolean(options.translation) && options.showTranslation !== false;
 
-    // SEO: Dynamic metadata for every Surah
     useEffect(() => {
         if (!surah || !currentSurahId) return;
 
-        const SITE_URL = "https://quran.natiq.net";
-        const canonicalUrl = `${SITE_URL}/surah/u${surah.number}`;
+        const origin = window.location.origin;
+        const canonicalUrl = new URL(window.location.pathname, origin).href;
         const siteName = "Natiq";
-        const ogImage = `${SITE_URL}/og-image.png`;
-
         const surahTitle = surahPronunciation || surahEnglishName || `Surah ${surah.number}`;
-        const surahMeaning = surahEnglishName && surahPronunciation
-            ? ` (${surahEnglishName})`
-            : "";
-
-        const title = `Surah ${surahTitle}${surahMeaning} | Read Quran Online | Natiq`;
-        const description = `Read Surah ${surahTitle}${surahMeaning} (${surah.number}) online with its complete Arabic text and ${surah.number_of_ayahs} verses. Explore Quran translations and enjoy a clear, accessible Quran reading experience with Natiq.`;
-
-        const previousLang = document.documentElement.lang;
-        const previousDir = document.documentElement.dir;
+        const surahMeaning = surahEnglishName && surahPronunciation ? ` (${surahEnglishName})` : "";
+        const title = `${surahTitle}${surahMeaning} | Read Surah ${surah.number} Online | Quran & Translation | Natiq`;
+        const description = `Read Surah ${surahTitle}${surahMeaning} (${surah.number}) of the Holy Quran online. Explore its complete Arabic text, all ${surah.number_of_ayahs} verses, and available translations in a clear, accessible reading experience with Natiq.`;
 
         document.documentElement.lang = "en";
-        document.documentElement.dir = "ltr";
+        document.documentElement.dir = "rtl";
         document.title = title;
 
-        const setMeta = (
-            attribute: "name" | "property",
-            key: string,
-            content: string
-        ) => {
-            let element = document.head.querySelector<HTMLMetaElement>(
-                `meta[${attribute}="${key}"]`
-            );
+        const setMeta = (attribute: "name" | "property", key: string, content: string) => {
+            let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
 
             if (!element) {
                 element = document.createElement("meta");
@@ -221,35 +205,23 @@ function SurahPage() {
             element.content = content;
         };
 
-        // Basic SEO
         setMeta("name", "description", description);
         setMeta("name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
         setMeta("name", "googlebot", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
 
-        // Open Graph
         setMeta("property", "og:type", "article");
         setMeta("property", "og:site_name", siteName);
         setMeta("property", "og:title", title);
         setMeta("property", "og:description", description);
         setMeta("property", "og:url", canonicalUrl);
-        setMeta("property", "og:image", ogImage);
-        setMeta("property", "og:image:alt", `Read ${surahTitle} online on Natiq`);
-        setMeta("property", "og:image:width", "1200");
-        setMeta("property", "og:image:height", "630");
         setMeta("property", "og:locale", "en_US");
         setMeta("property", "article:section", "The Holy Quran");
 
-        // Twitter Cards
-        setMeta("name", "twitter:card", "summary_large_image");
+        setMeta("name", "twitter:card", "summary");
         setMeta("name", "twitter:title", title);
         setMeta("name", "twitter:description", description);
-        setMeta("name", "twitter:image", ogImage);
-        setMeta("name", "twitter:image:alt", `Read ${surahTitle} online on Natiq`);
 
-        // Canonical URL
-        let canonical = document.head.querySelector<HTMLLinkElement>(
-            'link[rel="canonical"]'
-        );
+        let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
 
         if (!canonical) {
             canonical = document.createElement("link");
@@ -259,16 +231,15 @@ function SurahPage() {
 
         canonical.href = canonicalUrl;
 
-        // Structured Data (JSON-LD)
         const schema = {
             "@context": "https://schema.org",
             "@graph": [
                 {
                     "@type": "WebSite",
-                    "@id": `${SITE_URL}/#website`,
+                    "@id": `${origin}/#website`,
                     name: siteName,
-                    url: SITE_URL,
-                    inLanguage: "en"
+                    url: `${origin}/`,
+                    inLanguage: "en",
                 },
                 {
                     "@type": "WebPage",
@@ -277,13 +248,11 @@ function SurahPage() {
                     name: title,
                     description,
                     inLanguage: "en",
-                    isPartOf: {
-                        "@id": `${SITE_URL}/#website`
-                    },
+                    isPartOf: { "@id": `${origin}/#website` },
                     about: {
                         "@type": "Thing",
                         name: "The Holy Quran",
-                        alternateName: ["Quran", "Koran", "Al-Quran"]
+                        alternateName: ["Quran", "Koran", "Al-Quran"],
                     },
                     mainEntity: {
                         "@type": "Chapter",
@@ -296,35 +265,20 @@ function SurahPage() {
                             "@type": "Book",
                             name: "The Holy Quran",
                             alternateName: ["Quran", "Al-Quran"],
-                            inLanguage: "ar"
-                        }
+                            inLanguage: "ar",
+                        },
                     },
-                    primaryImageOfPage: {
-                        "@type": "ImageObject",
-                        url: ogImage,
-                        width: 1200,
-                        height: 630
-                    }
                 },
                 {
                     "@type": "BreadcrumbList",
                     "@id": `${canonicalUrl}#breadcrumb`,
                     itemListElement: [
-                        {
-                            "@type": "ListItem",
-                            position: 1,
-                            name: "Surahs",
-                            item: `${SITE_URL}/search`
-                        },
-                        {
-                            "@type": "ListItem",
-                            position: 2,
-                            name: `Surah ${surahTitle}`,
-                            item: canonicalUrl
-                        }
-                    ]
-                }
-            ]
+                        { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+                        { "@type": "ListItem", position: 2, name: "Surahs", item: `${origin}/search` },
+                        { "@type": "ListItem", position: 3, name: `Surah ${surahTitle}`, item: canonicalUrl },
+                    ],
+                },
+            ],
         };
 
         let script = document.getElementById("surah-schema") as HTMLScriptElement | null;
@@ -340,18 +294,8 @@ function SurahPage() {
 
         return () => {
             document.getElementById("surah-schema")?.remove();
-            document.documentElement.lang = previousLang;
-            document.documentElement.dir = previousDir;
         };
-    }, [
-        currentSurahId,
-        surah?.id,
-        surah?.number,
-        surah?.number_of_ayahs,
-        surahName,
-        surahEnglishName,
-        surahPronunciation
-    ]);
+    }, [currentSurahId, surah?.id, surah?.number, surah?.number_of_ayahs, surahName, surahEnglishName, surahPronunciation]);
 
     useEffect(() => {
         let cancelled = false;
@@ -641,7 +585,7 @@ function SurahPage() {
                     </div>
                 </header>
 
-                {surah && (
+               {surah && (
                     <section className="royal-header" style={{ position: "relative", overflow: "hidden", border: `1px solid ${colors.border}`, borderRadius: "22px", background: isDark ? "linear-gradient(145deg, #211F1A 0%, #181818 48%, #101010 100%)" : "linear-gradient(145deg, #FFFFFF 0%, #F7F3EA 55%, #EEE7D9 100%)", boxShadow: isDark ? "0 18px 50px rgba(0,0,0,0.25)" : "0 18px 50px rgba(80,60,20,0.07)" }}>
                         <div style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: isDark ? 0.7 : 0.45, backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 17px, rgba(197,166,107,0.045) 17px, rgba(197,166,107,0.045) 18px), repeating-linear-gradient(-45deg, transparent, transparent 17px, rgba(197,166,107,0.045) 17px, rgba(197,166,107,0.045) 18px)" }} />
                         <div style={{ position: "absolute", top: "-105px", right: "-75px", width: "230px", height: "230px", border: "1px solid rgba(197,166,107,0.18)", borderRadius: "50%", pointerEvents: "none" }} />

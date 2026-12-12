@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback } from "react";
 import { client, surahsList, type Surah } from "@ntq/sdk";
 import { Link } from "react-router-dom";
@@ -12,7 +11,6 @@ import logo from "@/assets/icons/logoicon.svg";
 client.setConfig({ baseURL: import.meta.env.VITE_API_BASE_URL });
 
 const LAST_READ_KEY = "natiq-last-read";
-const SITE_URL = "https://quran.natiq.net";
 
 type LastRead = {
     surahId: string;
@@ -80,62 +78,47 @@ function Search() {
         void getSurahs();
     }, [getSurahs]);
 
-    // SEO Metadata and Structured Data
     useEffect(() => {
-        const origin = SITE_URL;
-        const canonicalUrl = `${origin}/`;
+        const origin = window.location.origin;
+        const canonicalUrl = `${origin}${window.location.pathname.replace(/\/+$/, "") || "/"}`;
         const siteName = "Natiq";
-
         const title = "The Holy Quran Online | Read All 114 Surahs & Translations | Natiq";
-
         const description = "Read the Holy Quran online with all 114 Surahs, authentic Arabic Quran text, and translations. Explore Quranic verses, discover Surah meanings, and enjoy a simple and accessible Quran reading experience with Natiq.";
 
         const setMeta = (attribute: "name" | "property", key: string, content: string) => {
             let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
-
             if (!element) {
                 element = document.createElement("meta");
                 element.setAttribute(attribute, key);
                 document.head.appendChild(element);
             }
-
             element.content = content;
         };
 
-        // Page title and language
         document.title = title;
         document.documentElement.lang = "en";
 
-        // Standard SEO
         setMeta("name", "description", description);
         setMeta("name", "robots", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
         setMeta("name", "googlebot", "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
-
-        // Open Graph
         setMeta("property", "og:type", "website");
         setMeta("property", "og:site_name", siteName);
         setMeta("property", "og:title", title);
         setMeta("property", "og:description", description);
         setMeta("property", "og:url", canonicalUrl);
         setMeta("property", "og:locale", "en_US");
-
-        // Twitter
         setMeta("name", "twitter:card", "summary");
         setMeta("name", "twitter:title", title);
         setMeta("name", "twitter:description", description);
 
-        // Canonical URL
         let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-
         if (!canonical) {
             canonical = document.createElement("link");
             canonical.rel = "canonical";
             document.head.appendChild(canonical);
         }
-
         canonical.href = canonicalUrl;
 
-        // Structured Data (JSON-LD)
         const schema = {
             "@context": "https://schema.org",
             "@graph": [
@@ -145,10 +128,7 @@ function Search() {
                     name: "Natiq",
                     alternateName: "Natiq Foundation",
                     url: origin,
-                    logo: {
-                        "@type": "ImageObject",
-                        url: new URL(logo, origin).href,
-                    },
+                    logo: { "@type": "ImageObject", url: new URL(logo, origin).href },
                 },
                 {
                     "@type": "WebSite",
@@ -157,9 +137,7 @@ function Search() {
                     alternateName: "Natiq Foundation",
                     url: origin,
                     inLanguage: "en",
-                    publisher: {
-                        "@id": `${origin}/#organization`,
-                    },
+                    publisher: { "@id": `${origin}/#organization` },
                 },
                 {
                     "@type": "CollectionPage",
@@ -168,14 +146,8 @@ function Search() {
                     name: title,
                     description,
                     inLanguage: "en",
-                    isPartOf: {
-                        "@id": `${origin}/#website`,
-                    },
-                    about: {
-                        "@type": "Thing",
-                        name: "The Holy Quran",
-                        alternateName: ["Quran", "Koran"],
-                    },
+                    isPartOf: { "@id": `${origin}/#website` },
+                    about: { "@type": "Thing", name: "The Holy Quran", alternateName: "Quran, Koran" },
                     mainEntity: {
                         "@type": "ItemList",
                         name: "All 114 Surahs of the Holy Quran",
@@ -193,14 +165,12 @@ function Search() {
         };
 
         let schemaScript = document.head.querySelector<HTMLScriptElement>("#homepage-schema");
-
         if (!schemaScript) {
             schemaScript = document.createElement("script");
             schemaScript.id = "homepage-schema";
             schemaScript.type = "application/ld+json";
             document.head.appendChild(schemaScript);
         }
-
         schemaScript.textContent = JSON.stringify(schema);
     }, [surahs]);
 
@@ -270,15 +240,6 @@ function Search() {
                     </Card>
                 )}
 
-                {/* Main Heading */}
-                <h1 style={{ margin: "0 0 14px", color: colors.text, fontSize: "25px", fontWeight: 700, textAlign: "left", direction: "ltr" }}>
-                    Read the Holy Quran Online
-                </h1>
-
-                <P style={{ margin: "0 0 20px", color: colors.muted, fontSize: "14px", lineHeight: 1.8, direction: "ltr" }}>
-                    Explore all 114 Surahs of the Holy Quran. Read authentic Arabic verses and discover Quran translations with Natiq.
-                </P>
-
                 <div style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", gap: "12px", width: "100%", marginBottom: "14px" }}>
                     <div style={{ width: "3px", height: "20px", flexShrink: 0, borderRadius: "4px", background: colors.gold }} />
                     <P style={{ margin: 0, color: colors.text }}>Surahs List</P>
@@ -288,7 +249,7 @@ function Search() {
                 <Hr />
 
                 {filteredSurahs.length > 0 ? (
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "13px", width: "100%", marginTop: "20px" }}>
+                    <div style={{ display: "grid", direction: "ltr", gridAutoFlow: "row", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "13px", width: "100%", marginTop: "20px" }}>
                         {filteredSurahs.map((surahItem) => {
                             const arabicName = surahItem.names?.[0]?.name || "";
                             const transliteration = surahItem.names?.[0]?.transliteration || "";
@@ -297,7 +258,7 @@ function Search() {
                             return (
                                 <Link key={surahItem.id} to={`/surah/u${surahItem.number}`} state={{ surah: surahItem }} className="surah-card-link">
                                     <Card className="surah-card" style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", gap: "12px", width: "100%", minHeight: "78px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "12px", background: colors.surface, padding: "11px 14px", color: colors.text }}>
-                                        <div style={{ display: "flex", width: "40px", height: "40px", flexShrink: 0, alignItems: "center", justifyContent: "center", border: `1px solid ${colors.border}`, borderRadius: "10px", background: isDark ? "#211F1A" : "#EEE7D9", color: colors.gold, fontSize: "14px", fontWeight: 600 }}>
+                                        <div dir="ltr" style={{ display: "flex", direction: "ltr", width: "40px", height: "40px", flexShrink: 0, alignItems: "center", justifyContent: "center", border: `1px solid ${colors.border}`, borderRadius: "10px", background: isDark ? "#211F1A" : "#EEE7D9", color: colors.gold, fontSize: "14px", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                                             {surahItem.number}
                                         </div>
 
@@ -318,7 +279,6 @@ function Search() {
                 ) : (
                     <P variant="body4" style={{ padding: "40px 12px", textAlign: "center", color: colors.muted }}>No surahs found.</P>
                 )}
-
                 <Footer className="search-footer" style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", justifyContent: "space-between", width: "100%", marginTop: "40px", padding: "22px 0", borderTop: `1px solid ${colors.border}`, boxSizing: "border-box" }}>
                     <Link to="/privacy-policy" className="footer-link" style={{ fontSize: "13px" }}>Privacy Policy</Link>
                     <div className="footer-links" style={{ display: "flex", flexDirection: "row", direction: "ltr", alignItems: "center", gap: "24px" }}>
