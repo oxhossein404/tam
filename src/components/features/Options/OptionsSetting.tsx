@@ -1,4 +1,3 @@
-
 import { useState, type ChangeEvent } from "react";
 import { Button, H2, Label, Input, useTheme, P, Span } from "@yakad/ui";
 import { Material } from "@yakad/symbols";
