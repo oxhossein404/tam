@@ -189,8 +189,6 @@ function SurahPage() {
         const title = `${surahTitle}${surahMeaning} | Read Surah ${surah.number} Online | Quran & Translation | Natiq`;
         const description = `Read Surah ${surahTitle}${surahMeaning} (${surah.number}) of the Holy Quran online. Explore its complete Arabic text, all ${surah.number_of_ayahs} verses, and available translations in a clear, accessible reading experience with Natiq.`;
 
-        document.documentElement.lang = "en";
-        document.documentElement.dir = "rtl";
         document.title = title;
 
         const setMeta = (attribute: "name" | "property", key: string, content: string) => {
