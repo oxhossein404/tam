@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Card, P, Container, Span, Hr, Button, useTheme } from "@yakad/ui";
 import { Material } from "@yakad/symbols";
 
+import { useOptions } from "@/context/optionsContext";
 import SearchBar from "@/components/features/Search bar/Searchـbar";
 import Loading from "@/components/ui/Loading/Loading";
 import { FooterSearch } from "@/components/features/Footer/FooterSearch";
@@ -49,9 +50,15 @@ function Search() {
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
+    const [options] = useOptions();
+
+    const bookmarks = options.bookmarks ?? [];
+    const bookmarkCount = bookmarks.length;
+
     const colors = {surface: isDark ? "#181818" : "#FFFFFF",border: isDark ? "#332D22" : "#E3D9C5",gold: isDark ? "#C5A66B" : "#8B6B35",goldLight: isDark ? "#E2CC9B" : "#80602D",text: isDark ? "#F4EFE4" : "#29251E",muted: isDark ? "#D0C7B8" : "#625B50",mutedDark: isDark ? "#B8B0A0" : "#70685D"};
 
     const pageBackground = {width: "100%",minHeight: "100vh",direction: "ltr" as const,backgroundImage: isDark? "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.13), transparent 60%), linear-gradient(180deg, #101010 0%, #12110F 100%)": "radial-gradient(ellipse at 50% 0%, rgba(197, 166, 107, 0.10), transparent 60%), linear-gradient(180deg, #F7F5F0 0%, #F0ECE3 100%)",backgroundAttachment: "fixed" as const};
+
     const [surahs, setSurahs] = useState<Surah[]>([]);
     const [filteredSurahs, setFilteredSurahs] = useState<Surah[]>([]);
     const [loadingSurahs, setLoadingSurahs] = useState(false);
@@ -391,13 +398,23 @@ function Search() {
                 <header className="natiq-header">
                     <Link to="/search" className="natiq-brand" aria-label="Natiq Quran Home">
                         <img src={logo} alt="Natiq" />
-                        <span className="natiq-brand-title" style={{fontFamily: "Amiri, serif", fontSize: "35px"}}>Natiq</span>
+                        <span className="natiq-brand-title" style={{ fontFamily: "Amiri, serif", fontSize: "35px" }}>Natiq</span>
                     </Link>
                 </header>
 
                 <Card style={{ width: "100%", maxWidth: "600px", margin: "0 auto 38px", padding: "9px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "14px", background: colors.surface, boxShadow: "0 8px 30px rgba(0, 0, 0, 0.12)" }}>
                     <SearchBar surahs={surahs} onSearch={handleSearchResult} />
                 </Card>
+
+                <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: "20px" }}>
+                    <Link to="/bookmarks" style={{ display: "inline-flex", alignItems: "center", gap: "9px", padding: "10px 15px", border: `1px solid ${colors.border}`, borderRadius: "10px", background: colors.surface, color: colors.goldLight, textDecoration: "none", fontSize: "13px", fontWeight: 600 }}>
+                        <Material icon="bookmark" />
+                        <span>Bookmarks</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: "22px", height: "22px", padding: "0 5px", borderRadius: "7px", background: isDark ? "#332D22" : "#EEE7D9", color: colors.goldLight, fontSize: "11px" }}>
+                            {bookmarkCount}
+                        </span>
+                    </Link>
+                </div>
 
                 {lastRead && lastReadSurah && (
                     <Card className="last-read-card" style={{ width: "100%", marginBottom: "30px", padding: "16px 18px", boxSizing: "border-box", border: `1px solid ${colors.border}`, borderRadius: "13px", background: isDark ? "#1C1A16" : "#F1EBDD" }}>

@@ -12,7 +12,9 @@ import { Material } from "@yakad/symbols";
 import { P, Span, Button, useTheme, H6 } from "@yakad/ui";
 import { Link, useParams, useLocation } from "react-router-dom";
 import { useOptions } from "@/context/optionsContext";
+import type { BookmarkItem } from "@/context/optionsContext";
 import AyahBox, { type ReadingSize } from "./ayah";
+import Bookmark from "@/components/features/Bookmark/Bookmark";
 import TranslationSkeleton from "@/components/ui/TranslationSkeleton/TranslationSkeleton";
 import "@/components/ui/TranslationSkeleton/TranslationSkeleton.css";
 import OptionsSetting from "@/components/features/Options/OptionsSetting";
@@ -111,7 +113,9 @@ function SurahPage() {
     const { id } = useParams();
     const location = useLocation();
 
-    const [options] = useOptions();
+    const [options, setOptions] = useOptions();
+    const bookmarks = options.bookmarks ?? [];
+
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
 
@@ -177,6 +181,37 @@ function SurahPage() {
 
     const showBismillah = surah?.number !== 9 && bismillah?.is_ayah === false && Boolean(bismillah?.text);
     const showTranslation = Boolean(options.translation) && options.showTranslation !== false;
+
+    // Add or remove an ayah bookmark
+    const handleToggleBookmark = (item: Ayah) => {
+        if (!currentSurahId || !surah) return;
+
+        const ayahId = String(item.id);
+
+        const isBookmarked = bookmarks.some(
+            (bookmark) => bookmark.ayahId === ayahId
+        );
+
+        setOptions((previous) => ({
+            ...previous,
+            bookmarks: isBookmarked
+                ? (previous.bookmarks ?? []).filter(
+                    (bookmark) => bookmark.ayahId !== ayahId
+                )
+                : [
+                    ...(previous.bookmarks ?? []),
+                    {
+                        ayahId,
+                        surahId: currentSurahId,
+                        surahNumber: surah.number,
+                        surahName,
+                        ayahNumber: item.number,
+                        ayahText: item.text,
+                        createdAt: Date.now(),
+                    } satisfies BookmarkItem,
+                ],
+        }));
+    };
 
     useEffect(() => {
         if (!surah || !currentSurahId) return;
@@ -583,7 +618,7 @@ function SurahPage() {
                     </div>
                 </header>
 
-               {surah && (
+                {surah && (
                     <section className="royal-header" style={{ position: "relative", overflow: "hidden", border: `1px solid ${colors.border}`, borderRadius: "22px", background: isDark ? "linear-gradient(145deg, #211F1A 0%, #181818 48%, #101010 100%)" : "linear-gradient(145deg, #FFFFFF 0%, #F7F3EA 55%, #EEE7D9 100%)", boxShadow: isDark ? "0 18px 50px rgba(0,0,0,0.25)" : "0 18px 50px rgba(80,60,20,0.07)" }}>
                         <div style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: isDark ? 0.7 : 0.45, backgroundImage: "repeating-linear-gradient(45deg, transparent, transparent 17px, rgba(197,166,107,0.045) 17px, rgba(197,166,107,0.045) 18px), repeating-linear-gradient(-45deg, transparent, transparent 17px, rgba(197,166,107,0.045) 17px, rgba(197,166,107,0.045) 18px)" }} />
                         <div style={{ position: "absolute", top: "-105px", right: "-75px", width: "230px", height: "230px", border: "1px solid rgba(197,166,107,0.18)", borderRadius: "50%", pointerEvents: "none" }} />
@@ -659,9 +694,21 @@ function SurahPage() {
                                 const isLastRead = lastRead?.surahId === currentSurahId && lastRead?.ayahNumber === item.number;
                                 const translation = getTranslationForAyah(textTranslation, item, index);
 
+                                const isBookmarked = bookmarks.some(
+                                    (bookmark) => bookmark.ayahId === String(item.id)
+                                );
+
                                 return (
                                     <article key={item.id} id={`ayah-${item.number}`} style={{ padding: readingSize === "small" ? "20px 6px" : readingSize === "medium" ? "30px 6px" : "40px 6px", borderBottom: `1px solid ${colors.border}`, scrollMarginTop: "30px", transition: "padding 0.2s ease" }}>
                                         <div className="ayah-theme">
+                                           <div style={{ display: "flex", justifyContent: "flex-start", alignItems: "center", marginBottom: "10px" }}>
+                                                <Bookmark
+                                                    isBookmarked={isBookmarked}
+                                                    onToggle={() => handleToggleBookmark(item)}
+                                                    ayahNumber={item.number}
+                                                />
+                                            </div>
+
                                             <AyahBox data={item} isLastRead={isLastRead} onClick={() => handleAyahClick(item.number)} readingSize={readingSize} />
                                         </div>
 
